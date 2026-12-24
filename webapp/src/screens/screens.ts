@@ -21,8 +21,9 @@ export const intro: Screen = (root, _pet, go) => {
   root.innerHTML = `<canvas class="bg"></canvas><main class="center intro"><p class="lead">Hay un regalo para ti</p><button class="gift" aria-label="Abrir el regalo">${img('caja_sorpresa')}</button><p class="hint">Toca la caja</p></main>`;
   const off = backdrop($(root, '.bg')); let live = true; const box = $(root, '.gift');
   box.onclick = async () => {
-    box.onclick = null; buzz(40); audio.fx('gift'); audio.fx('win'); audio.play('home'); box.classList.add('open'); await wait(350); if (!live) return;
-    box.innerHTML = img('caja_feliz_cumple', 'Feliz cumpleaños Fabiola'); $(root, '.lead').textContent = ''; $(root, '.hint').textContent = ''; confetti(root); await wait(4200); if (!live) return;
+    box.onclick = null; buzz(40); audio.fx('gift'); audio.play(''); void audio.sample('regalo'); box.classList.add('open'); await wait(350); if (!live) return;
+    box.innerHTML = img('caja_feliz_cumple', 'Feliz cumpleaños Fabiola'); $(root, '.lead').textContent = ''; $(root, '.hint').textContent = ''; // the birthday song lasts 16 s: keep the party going until it ends
+    for (let i = 0; i < 4; i++) { confetti(root); await wait(3950); if (!live) return; }
     $(root, 'main').innerHTML = `<div class="ship">${img('nave_grogu')}</div>`; void audio.sample('nave'); await wait(3000); if (!live) return;
     $(root, 'main').innerHTML = `<div class="pop hello">${img('feliz_1', 'Grogu')}</div><h1 class="title rise">May the Fabi be with you</h1><button class="btn big rise">Empezar</button>`; void audio.sample('aparece'); $(root, '.btn').onclick = () => { save('introSeen', true); go('daily'); };
   };

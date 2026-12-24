@@ -31,7 +31,7 @@ const TRACKS: Record<string, Track> = {
 };
 
 export type Sfx = 'tap' | 'back' | 'whoosh' | 'pop' | 'bad' | 'step' | 'swing' | 'hit' | 'clang' | 'hurt' | 'dash' | 'spark' | 'heal' | 'light' | 'solve' | 'gate' | 'roll' | 'quake' | 'shoot' | 'down' | 'talk' | 'win' | 'xp' | 'gift';
-export type Sample = 'comer' | 'jugar' | 'dormir' | 'banar' | 'fuerza' | 'celebrar' | 'alerta' | 'subir' | 'nave' | 'aparece';
+export type Sample = 'comer' | 'jugar' | 'dormir' | 'banar' | 'fuerza' | 'celebrar' | 'alerta' | 'subir' | 'nave' | 'aparece' | 'regalo';
 
 class AudioEngine {
   private ctx?: AudioContext;
