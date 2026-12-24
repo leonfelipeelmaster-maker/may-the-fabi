@@ -30,7 +30,7 @@ const TRACKS: Record<string, Track> = {
     { v: 'bass', g: 0.14, n: 'D2:4 A2:4 E2:4 A2:4 D2:4 G2:4 A2:4 D2:4' }] },
 };
 
-export type Sfx = 'tap' | 'back' | 'whoosh' | 'pop' | 'bad' | 'step' | 'swing' | 'hit' | 'clang' | 'hurt' | 'dash' | 'spark' | 'heal' | 'light' | 'solve' | 'gate' | 'roll' | 'quake' | 'shoot' | 'down' | 'talk' | 'win' | 'xp' | 'gift';
+export type Sfx = 'tap' | 'back' | 'whoosh' | 'pop' | 'bad' | 'step' | 'swing' | 'hit' | 'clang' | 'hurt' | 'dash' | 'spark' | 'heal' | 'light' | 'solve' | 'gate' | 'roll' | 'quake' | 'shoot' | 'down' | 'talk' | 'win' | 'xp' | 'gift' | 'spkboom';
 export type Sample = 'comer' | 'jugar' | 'dormir' | 'banar' | 'fuerza' | 'celebrar' | 'alerta' | 'subir' | 'nave' | 'aparece' | 'regalo';
 
 class AudioEngine {
@@ -40,6 +40,9 @@ class AudioEngine {
   private samples = new Map<string, Promise<AudioBuffer | null>>();
   private current = ''; private bus?: GainNode; private timer = 0;
   private playing?: AudioBufferSourceNode;
+  private meter?: AnalyserNode; private wave = new Float32Array(512);
+  /** Loudness (0..1) of the recorded sample now playing, used to sync visuals. */
+  level() { if (!this.meter) return 0; this.meter.getFloatTimeDomainData(this.wave); let s = 0; for (const v of this.wave) s += v * v; return Math.sqrt(s / this.wave.length); }
 
   /** Browsers only allow sound after a gesture; called from the first pointer/key event. */
   unlock() {
@@ -61,6 +64,8 @@ class AudioEngine {
     if (this.ctx.state === 'suspended' && !document.hidden) void this.ctx.resume();
   }
   sleep(hidden: boolean) { if (this.ctx) void (hidden ? this.ctx.suspend() : this.ctx.resume()); }
+  /** Fades out a long recorded sample (e.g. when leaving the intro). */
+  hush() { try { this.playing?.stop(); } catch { /* already ended */ } this.playing = undefined; }
   volumes() {
     if (!this.ctx) return;
     this.music.gain.setTargetAtTime(prefs.music ** 1.5, this.ctx.currentTime, 0.05);
@@ -151,6 +156,7 @@ class AudioEngine {
       case 'talk': this.tone(t, 420 * r, 470 * r, 0.05, 0.06, 'triangle'); break;
       case 'win': this.seq('D5 F#5 A5 D6 A5 D6 F#6 A6', 0.13, 0.18); break;
       case 'xp': this.seq('B5 E6', 0.07, 0.1); break;
+      case 'spkboom': this.hiss(t, 0.35, 700 * r, 0.07, this.sfx, 180, 'lowpass'); this.hiss(t + 0.12, 0.4, 6500, 0.018); break;
       case 'gift': this.tone(t, 500 * r, 900, 0.1, 0.16); this.hiss(t, 0.1, 3000, 0.1); break;
     }
   }
@@ -162,7 +168,8 @@ class AudioEngine {
     if (n !== 'alerta') { try { this.playing?.stop(); } catch { /* already ended */ } }
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf;
     const now = c.currentTime; g.gain.setValueAtTime(0.9, now); g.gain.setValueAtTime(0.9, now + Math.max(0, buf.duration - 0.4)); g.gain.linearRampToValueAtTime(0, now + buf.duration);
-    s.connect(g); g.connect(this.sfx); s.start(); if (n !== 'alerta') this.playing = s;
+    if (!this.meter) { this.meter = c.createAnalyser(); this.meter.fftSize = 512; }
+    s.connect(g); g.connect(this.sfx); g.connect(this.meter); s.start(); if (n !== 'alerta') this.playing = s;
   }
 }
 export const audio = new AudioEngine();

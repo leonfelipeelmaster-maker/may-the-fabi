@@ -3,7 +3,8 @@ import { esCumple, fraseDelDia } from '../core/messages';
 import { ACTIONS, FROG_LEVEL, GIFTS_LEVEL, type Action, type Pet } from '../core/pet';
 import { dayKey, prefs, save, savePrefs } from '../core/save';
 import { backdrop, banner } from '../core/scene';
-import { $, buzz, icon, modal, toast, wait } from '../core/ui';
+import { giftShow } from '../core/show';
+import { $, buzz, icon, modal, toast } from '../core/ui';
 
 export type Name = 'intro' | 'daily' | 'home' | 'arcade' | 'settings' | 'gone' | 'adventure' | 'frogs' | 'gifts';
 export type Go = (n: Name) => void;
@@ -18,16 +19,14 @@ const spr = (m: string, f: number) => `img/${m}_${f}.webp`;
 function confetti(root: HTMLElement) { const c = document.createElement('div'); c.className = 'confetti'; c.innerHTML = Array.from({ length: 44 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${['#ffd35c', '#ff7b87', '#86c5ff', '#8ee6ac'][i % 4]};animation-delay:${Math.random() * 0.8}s;animation-duration:${2 + Math.random() * 1.6}s"></i>`).join(''); root.append(c); setTimeout(() => c.remove(), 4600); }
 
 export const intro: Screen = (root, _pet, go) => {
-  root.innerHTML = `<canvas class="bg"></canvas><main class="center intro"><p class="lead">Hay un regalo para ti</p><button class="gift" aria-label="Abrir el regalo">${img('caja_sorpresa')}</button><p class="hint">Toca la caja</p></main>`;
-  const off = backdrop($(root, '.bg')); let live = true; const box = $(root, '.gift');
-  box.onclick = async () => {
-    box.onclick = null; buzz(40); audio.fx('gift'); audio.play(''); void audio.sample('regalo'); box.classList.add('open'); await wait(350); if (!live) return;
-    box.innerHTML = img('caja_feliz_cumple', 'Feliz cumpleaños Fabiola'); $(root, '.lead').textContent = ''; $(root, '.hint').textContent = ''; // the birthday song lasts 16 s: keep the party going until it ends
-    for (let i = 0; i < 4; i++) { confetti(root); await wait(3950); if (!live) return; }
-    $(root, 'main').innerHTML = `<div class="ship">${img('nave_grogu')}</div>`; void audio.sample('nave'); await wait(3000); if (!live) return;
-    $(root, 'main').innerHTML = `<div class="pop hello">${img('feliz_1', 'Grogu')}</div><h1 class="title rise">May the Fabi be with you</h1><button class="btn big rise">Empezar</button>`; void audio.sample('aparece'); $(root, '.btn').onclick = () => { save('introSeen', true); go('daily'); };
-  };
-  return () => { live = false; off(); };
+  root.innerHTML = `<div class="stage"><canvas class="bg"></canvas><canvas class="bg fx"></canvas></div><main class="intro"><p class="hint" hidden>Toca el regalo</p><button class="tapgift" aria-label="Abrir el regalo" hidden></button><button class="skip" hidden>Saltar</button></main>`;
+  const off = backdrop($(root, '.bg')), tap = $(root, '.tapgift'), hint = $(root, '.hint'), skip = $(root, '.skip');
+  const show = giftShow($(root, '.fx'), $(root, '.stage'), {
+    ready() { tap.hidden = hint.hidden = false; },
+    done() { skip.hidden = true; const e = document.createElement('div'); e.className = 'finale'; e.innerHTML = `<h1 class="title">${'May the Fabi be with you'.split(' ').map((w, i) => `<span style="animation-delay:${i * 0.13}s">${w}</span>`).join(' ')}</h1><button class="btn big rise late">Empezar</button>`; $(root, 'main').append(e); $(e, '.btn').onclick = () => { audio.fx('pop'); save('introSeen', true); go('daily'); }; },
+  });
+  tap.onclick = () => { tap.hidden = hint.hidden = true; skip.hidden = false; show.open(); }; skip.onclick = () => { skip.hidden = true; show.skip(); };
+  return () => { show.stop(); off(); audio.hush(); };
 };
 
 export const daily: Screen = (root, _pet, go) => {

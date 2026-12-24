@@ -79,7 +79,7 @@ export function adventure(root: HTMLElement, pet: Pet, exit: () => void): () => 
   };
   const talkGranny = () => {
     if (pr.boss) return say('Abuela Canela', ['¡Traes la estrella! Ponla en el gran árbol, corre.']);
-    if (!pr.talked) return say('Abuela Canela', ['¡Nara! Qué bueno que llegas. El gran árbol se apagó justo en Nochebuena.', 'Un cascabel gigante y gruñón se llevó la estrella detrás de la puerta de hielo, al norte.', 'Tu farol está débil. Junta tres chispas de luz en el bosque y podrás encender los faroles antiguos.', 'Cuidado con los esferines: saltan cuando te ven. Pégales con tu luz.'], () => { pr.talked = true; store(); audio.fx('spark'); });
+    if (!pr.talked) return say('Abuela Canela', ['¡Fabi! Qué bueno que llegas. El gran árbol se apagó justo en Nochebuena.', 'Un cascabel gigante y gruñón se llevó la estrella detrás de la puerta de hielo, al norte.', 'Tu farol está débil. Junta tres chispas de luz en el bosque y podrás encender los faroles antiguos.', 'Cuidado con los esferines: saltan cuando te ven. Pégales con tu luz.'], () => { pr.talked = true; store(); audio.fx('spark'); });
     say('Abuela Canela', [nSparks() < 3 ? `Te faltan ${3 - nSparks()} chispas. Sigue la flechita dorada. Toma, chocolate caliente.` : pr.gate ? 'Dicen que Cascabelón se marea cuando rueda y choca. Toma, chocolate caliente.' : 'Los faroles del norte se encienden en orden. La piedra lo explica. Toma, chocolate caliente.'], () => { h.hp = MAXHP; audio.fx('heal'); });
   };
 
@@ -112,7 +112,7 @@ export function adventure(root: HTMLElement, pet: Pet, exit: () => void): () => 
     }
     Wd.LANTERNS.forEach((l, i) => {
       if (dist(c, { x: l.x, y: l.y - 8 }) > R + 9 || !once(l)) return;
-      if (pr.gate) return; if (nSparks() < 3) { audio.fx('bad'); if (hintT <= 0) { hintT = 4; say('Nara', ['Mi luz es muy débil todavía. Necesito las tres chispas.']); } return; }
+      if (pr.gate) return; if (nSparks() < 3) { audio.fx('bad'); if (hintT <= 0) { hintT = 4; say('Fabi', ['Mi luz es muy débil todavía. Necesito las tres chispas.']); } return; }
       const r = Wd.light(pr.order, lit, i); lit = r.lit; if (r.result === 'same') return;
       if (r.result === 'wrong') { audio.fx('bad'); wrongT = 0.6; jolt(2); return; }
       audio.fx('light'); puff(l.x, l.y - 25, 12, [Wd.LANTERN_KINDS[i].color, '#fff']);
@@ -173,7 +173,7 @@ export function adventure(root: HTMLElement, pet: Pet, exit: () => void): () => 
     const sp = m > 0.1 && !frozen ? Math.hypot(h.vx, h.vy) : 0, w0 = Math.floor(h.walk / Math.PI); if (sp > 12) { h.walk += dt * (sp / 96) * 11; if (Math.floor(h.walk / Math.PI) !== w0) audio.fx('step'); } else h.walk = 0;
     h.dash -= dt; h.dashCool -= dt; h.cool -= dt; h.inv -= dt; if (h.swing > 0) { h.swing = Math.max(0, h.swing - dt / 0.26); if (h.swing > 0.15 && h.swing < 0.85) strike(); }
     if (!frozen) {
-      Wd.SPARKS.forEach((s, i) => { if (pr.talked && !pr.sparks[i] && dist(h, s) < 18) { pr.sparks[i] = true; store(); audio.fx('spark'); buzz(30); puff(s.x, s.y - 10, 22, ['#ffe48a', '#fff', '#ffc55a'], 100); pet.gainXp(10); if (nSparks() === 3) say('Nara', ['¡Las tres chispas! Mi farol ya brilla fuerte. Ahora, a los faroles del norte.']); } });
+      Wd.SPARKS.forEach((s, i) => { if (pr.talked && !pr.sparks[i] && dist(h, s) < 18) { pr.sparks[i] = true; store(); audio.fx('spark'); buzz(30); puff(s.x, s.y - 10, 22, ['#ffe48a', '#fff', '#ffc55a'], 100); pet.gainXp(10); if (nSparks() === 3) say('Fabi', ['¡Las tres chispas! Mi farol ya brilla fuerte. Ahora, a los faroles del norte.']); } });
       drops = drops.filter((d) => { d.t += dt; if (dist(h, d) > 15) return d.t < 14; h.hp = Math.min(MAXHP, h.hp + 1); audio.fx('heal'); puff(d.x, d.y - 6, 8, ['#ffb3b3', '#fff']); return false; });
       for (const f of foes) if (f.st !== 'dead') {
         f.k -= dt; f.flash -= dt; f.sq = near(f.sq, 0, 10, dt); const d = dist(f, h), see = d < 115 && !over;

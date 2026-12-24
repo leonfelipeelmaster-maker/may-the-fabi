@@ -16,37 +16,47 @@ function eyes(g: G, x: number, y: number, gap: number, s: number, blink: boolean
   for (const k of [-1, 1]) { if (blink) box(g, x + k * gap - s, y - 0.3, s * 2, 0.7, 0.3, c); else { ell(g, x + k * gap, y, s, s * 1.5, c); ell(g, x + k * gap + s * 0.3, y - s * 0.5, s * 0.34, s * 0.4, '#fff'); } }
 }
 
+/** Curls: overlapping dark ringlets with soft highlights. */
+function curls(g: G, list: number[][], sway: number) {
+  for (const [x, y, r] of list) ell(g, x + sway * (y > -6 ? 1 : 0.3), y, r, r, '#1d1822');
+  for (const [x, y, r] of list) line(g, 'rgba(140,116,150,.6)', 0.55, () => g.arc(x + sway * (y > -6 ? 1 : 0.3), y, r * 0.56, 3.5, 5.5));
+}
+/** Fabi: a slim girl with curly black hair and light hazel eyes. */
 export function hero(g: G, x: number, y: number, o: { dx: number; dy: number; walk: number; swing: number; t: number; lit: boolean; hurt?: boolean }) {
-  const side = Math.abs(o.dx) > Math.abs(o.dy) + 0.01, back = !side && o.dy < 0, st = Math.sin(o.walk), bob = Math.abs(st) * 1.6, blink = o.t % 3.4 < 0.12;
-  shade(g, x, y + 1, 8.5);
-  g.save(); g.translate(x, y - 9 - bob); if (side && o.dx < 0) g.scale(-1, 1);
+  const side = Math.abs(o.dx) > Math.abs(o.dy) + 0.01, back = !side && o.dy < 0, st = Math.sin(o.walk), bob = Math.abs(st) * 1.5, blink = o.t % 3.4 < 0.12;
+  shade(g, x, y + 1, 7);
+  g.save(); g.translate(x, y - 11 - bob); if (side && o.dx < 0) g.scale(-1, 1);
   const staff = () => {
     g.save();
-    if (o.swing > 0) { const p = 1 - o.swing, base = side ? 0.2 : back ? -1.4 : 1.7; g.translate(0, -1); g.rotate(base - 1.5 + p * 3 + 1.57); g.translate(0, -8); line(g, '#8a5a3b', 1.8, () => { g.moveTo(0, 6); g.lineTo(0, -7); }); }
-    else { g.translate(side ? 7 : 9, 0); line(g, '#8a5a3b', 1.8, () => { g.moveTo(0, 9); g.lineTo(0, -9); }); }
+    if (o.swing > 0) { const p = 1 - o.swing, base = side ? 0.2 : back ? -1.4 : 1.7; g.translate(0, -1); g.rotate(base - 1.5 + p * 3 + 1.57); g.translate(0, -8); line(g, '#8a5a3b', 1.7, () => { g.moveTo(0, 6); g.lineTo(0, -7); }); }
+    else { g.translate(side ? 8.6 : 9.6, 0); line(g, '#8a5a3b', 1.7, () => { g.moveTo(0, 10.5); g.lineTo(0, -9); }); ell(g, 0, 1.6, 1.5, 1.5, '#e9b48d'); }
     line(g, '#c98f55', 1.2, () => g.arc(0, -10.5, 3.2, 2.4, 7)); ell(g, 0, -10.8, 5.5, 5.5, 'rgba(255,220,120,.32)'); ell(g, 0, -10.8, 2.3, 2.3, o.lit ? '#fff3bf' : '#ffd98a'); g.restore();
   };
-  if (back || (o.swing > 0 && back)) staff();
-  const s1 = side ? st * 3 : 0, l1 = side ? 0 : Math.max(0, st) * 1.6, l2 = side ? 0 : Math.max(0, -st) * 1.6;
-  box(g, -4.6 + s1, 2 - l1, 4.2, 7.5 + bob, 1.8, '#3c5a86'); box(g, 0.4 - s1, 2 - l2, 4.2, 7.5 + bob, 1.8, '#46679a');
-  box(g, -5 + s1, 7 - l1 + bob, 5, 3, 1.4, '#6b4638'); box(g, 0.2 - s1, 7 - l2 + bob, 5, 3, 1.4, '#7a5142');
-  const sway = Math.sin(o.walk) * 0.8, q = g.createLinearGradient(-8, -6, 8, 7); q.addColorStop(0, '#f79a5e'); q.addColorStop(1, '#d95f3a');
-  g.fillStyle = q; g.beginPath(); g.moveTo(-4, -6); g.quadraticCurveTo(-10, 0, -8.6 + sway, 5); g.quadraticCurveTo(0, 8.4, 8.6 + sway, 5); g.quadraticCurveTo(10, 0, 4, -6); g.fill();
-  line(g, '#ffe9c4', 1.3, () => { g.moveTo(-8.6 + sway, 3); g.quadraticCurveTo(0, 6.4, 8.6 + sway, 3); });
-  for (const k of [-4, 0, 4]) sparkle(g, k + sway * 0.6, 1.8, 1.4, '#ffe9c4');
-  // head: berry bob haircut, cream earmuffs
-  ell(g, 0, -11.5, 9.4, 9, ball(g, 0, -11.5, 10, '#93546f', '#5b2f4a'));
-  if (!back) {
-    const f = side ? 2.6 : 0; ell(g, f, -9.6, side ? 6.4 : 7, 6.2, '#f8cba3');
-    g.fillStyle = '#74405a'; g.beginPath(); g.ellipse(f * 0.4, -12.6, 8.4, 5.4, 0, Math.PI, 0); g.quadraticCurveTo(4 + f, -10.8, f - 1, -12); g.quadraticCurveTo(-5, -10, -8.4 + f * 0.4, -12.6); g.fill();
-    if (o.hurt) line(g, '#3a2a45', 1, () => { for (const k of [-2.8, 2.8]) { g.moveTo(f + k - 1.1, -10); g.lineTo(f + k + 1.1, -8.4); g.moveTo(f + k + 1.1, -10); g.lineTo(f + k - 1.1, -8.4); } });
-    else eyes(g, f + (side ? 0.6 : 0), -9.1, 2.9, 1.05, blink);
-    ell(g, f - 4.6, -6.8, 1.5, 0.9, '#f2a08a'); ell(g, f + 4.6, -6.8, 1.5, 0.9, '#f2a08a'); line(g, '#a55a4a', 0.8, () => g.arc(f + 0.3, -7.2, 1.3, 0.3, 2.8));
+  if (back) staff();
+  const sway = Math.sin(o.walk) * 0.7, s1 = side ? st * 3 : 0, l1 = side ? 0 : Math.max(0, st) * 1.7, l2 = side ? 0 : Math.max(0, -st) * 1.7;
+  if (!back) curls(g, side ? [[-5.4, -8, 3.4], [-6.4, -4, 3], [-4.4, -2, 2.6]] : [[-6.8, -8, 3.2], [6.8, -8, 3.2], [-7, -4.4, 2.9], [7, -4.4, 2.9], [-5.8, -1.4, 2.3], [5.8, -1.4, 2.3]], sway);
+  // long slim legs and snow boots
+  box(g, -3 + s1, 3 - l1, 2.6, 8 + bob, 1.2, '#41538c'); box(g, 0.5 - s1, 3 - l2, 2.6, 8 + bob, 1.2, '#4d63a3');
+  for (const [k, l, c] of [[-3.5 + s1, l1, '#6b4638'], [0.2 - s1, l2, '#7d5443']] as const) { box(g, k, 7.6 - l + bob, 3.8, 4, 1.4, c); box(g, k - 0.2, 7 - l + bob, 4.2, 1.5, 0.7, '#fff4e4'); }
+  // fitted coat
+  const q = g.createLinearGradient(-5, -6, 5, 6); q.addColorStop(0, '#fa9d60'); q.addColorStop(1, '#d95f3a'); g.fillStyle = q; g.beginPath(); g.moveTo(-3, -6); g.quadraticCurveTo(-2.6, -1, -4.4 + sway, 3.4); g.quadraticCurveTo(0, 5, 4.4 + sway, 3.4); g.quadraticCurveTo(2.6, -1, 3, -6); g.fill();
+  line(g, '#fff0d6', 1.5, () => { g.moveTo(-4.3 + sway, 3.3); g.quadraticCurveTo(0, 4.9, 4.3 + sway, 3.3); }); line(g, '#b8472e', 0.9, () => { g.moveTo(-2.8, -0.6); g.lineTo(2.8, -0.6); }); if (!back) for (const k of [-2.4, 1.2]) ell(g, side ? 1.6 : 0, k, 0.7, 0.7, '#ffe3a0');
+  // sleeves
+  for (const k of side ? [1] : [-1, 1]) { line(g, '#e9743f', 2, () => { g.moveTo(k * 2.8, -4); g.lineTo(k * (side ? 5 : 5), 1 + (k > 0 ? 0 : st * 1.4)); }); ell(g, k * (side ? 5.6 : 5.3), 1.6 + (k > 0 ? 0 : st * 1.4), 1.3, 1.3, '#f2be97'); }
+  if (back) curls(g, [[-6.4, -14, 3.6], [6.4, -14, 3.6], [-3.4, -17.6, 3.8], [3.4, -17.6, 3.8], [0, -18.4, 3.8], [-7.4, -9.6, 3.4], [7.4, -9.6, 3.4], [0, -13, 6], [-4, -9, 4], [4, -9, 4], [-6.6, -5, 3.1], [6.6, -5, 3.1], [-3, -4.4, 3.4], [3, -4.4, 3.4], [0, -2.6, 3.2]], sway);
+  else {
+    const f = side ? 2 : 0; ell(g, side ? -1 : 0, -13, 8, 7.4, '#1d1822'); box(g, -1.4 + f * 0.4, -7, 2.8, 3.4, 1, '#e3a981'); ell(g, f, -10.8, side ? 5.5 : 6, 5.9, '#f4c39c'); poly(g, [f - 3.4, -7, f + 3.4, -7, f + 1, -4.7, f - 1, -4.7], '#f4c39c');
+    if (o.hurt) line(g, '#3a2a35', 1, () => { for (const k of [-2.6, 2.6]) { g.moveTo(f + k - 1.1, -11); g.lineTo(f + k + 1.1, -9.2); g.moveTo(f + k + 1.1, -11); g.lineTo(f + k - 1.1, -9.2); } });
+    else for (const k of side ? [-1.5, 3] : [-2.6, 2.6]) {
+      const X = f + k; if (blink) { line(g, '#2a1d28', 0.9, () => { g.moveTo(X - 1.3, -10); g.lineTo(X + 1.3, -10); }); continue; }
+      ell(g, X, -10.1, 1.6, 2, '#fffdf8'); ell(g, X + (side ? 0.3 : 0), -9.9, 1.35, 1.75, '#a9823f'); ell(g, X + (side ? 0.3 : 0), -9.3, 1, 1, '#d3b765'); ell(g, X + (side ? 0.3 : 0), -10, 0.62, 0.85, '#2a1d28'); ell(g, X + 0.5, -10.8, 0.5, 0.55, '#fff'); line(g, '#2a1d28', 0.75, () => { g.arc(X, -9.7, 2, 3.6, 5.8); }); line(g, '#2f242e', 0.6, () => { g.moveTo(X - 1.3, -13.1); g.quadraticCurveTo(X, -13.8, X + 1.3, -13.1); });
+    }
+    ell(g, f - 4, -7.7, 1.3, 0.8, 'rgba(236,128,112,.6)'); ell(g, f + 4, -7.7, 1.3, 0.8, 'rgba(236,128,112,.6)'); line(g, '#a34f49', 0.8, () => g.arc(f + (side ? 0.7 : 0), -7.8, 1.4, 0.35, 2.8));
+    curls(g, side ? [[-7, -12, 3.2], [-6.4, -16, 3.4], [-2.8, -18.6, 3.5], [1.4, -18.8, 3.2], [4.8, -16.8, 2.7], [-3.6, -13.6, 3], [-0.4, -15.8, 2.8]] : [[-6.9, -12.4, 2.9], [6.9, -12.4, 2.9], [-6, -16, 3.2], [6, -16, 3.2], [-2.6, -18.6, 3.4], [2.6, -18.6, 3.4], [-3.6, -15.4, 2.4], [0.4, -16, 2.5], [4, -15.2, 2.2]], sway);
+    sparkle(g, side ? -3 : 5.2, -17, 2.6, '#ffd35c', 0.3);
   }
-  line(g, '#efe4f5', 1.6, () => g.arc(0, -12, 9.3, Math.PI + 0.25, -0.25));
-  for (const k of side ? [-1.5] : [-9, 9]) ell(g, k, -10.5, 2.8, 3.4, ball(g, k, -10.5, 3.4, '#fffaf0', '#dccfe6'));
-  box(g, -5.4, -5.6, 10.8, 3.4, 1.7, '#ffd166'); const fl = Math.sin(o.t * 5 + o.walk) * 1.2;
-  poly(g, side ? [-4, -5, -11 - fl, -4 + fl, -10 - fl, -1 + fl, -4, -2.6] : [3, -3, 6 + fl * 0.5, 2, 2.6 + fl * 0.5, 2.6, 1, -3], '#f2b83f');
+  box(g, -3.9, -5.4, 7.8, 2.8, 1.4, '#ffd166'); const fl = Math.sin(o.t * 5 + o.walk) * 1.2;
+  poly(g, side ? [-3, -5, -10 - fl, -4 + fl, -9 - fl, -1 + fl, -3, -2.8] : [2, -3.2, 4.8 + fl * 0.5, 2, 1.8 + fl * 0.5, 2.6, 0.4, -3.2], '#f2b83f');
   if (!back) staff();
   g.restore();
 }

@@ -54,11 +54,16 @@ async function run(swap: () => void | Promise<void>) {
     const t0 = performance.now();
     const f = () => {
       const p = Math.min(1, (performance.now() - t0) / ms); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-      for (const q of puffs) { const k = Math.max(0, Math.min(1, (p - Math.max(0, q.o)) / 0.37)), e = inn ? 1 - (1 - k) ** 3 : 1 - k ** 2; if (e > 0) { g.fillStyle = q.c; g.beginPath(); g.arc(q.x, q.y, q.r * e, 0, 7); g.fill(); } }
+      for (const [lead, tint] of [[0.1, '#ffd35c'], [0.05, '#d8506a'], [0, '']] as const) for (const q of puffs) {
+        const k = Math.max(0, Math.min(1, (p - Math.max(0, q.o) * 0.9 - (inn ? 0.1 - lead : lead)) / 0.37)), e = inn ? 1 - (1 - k) ** 3 : 1 - k ** 2;
+        if (e > 0) { g.fillStyle = tint || q.c; g.beginPath(); g.arc(q.x, q.y, q.r * e, 0, 7); g.fill(); }
+      }
+      const s = inn ? Math.max(0, (p - 0.45) / 0.55) : Math.max(0, 1 - p / 0.35), z = Math.min(w, h) * 0.13 * (s * s * (3 - 2 * s)) * (inn ? 1 : 1 + p * 2);
+      if (z > 0.5) { g.save(); g.translate(w / 2, h / 2); g.rotate((inn ? p : 1 + p) * 2.2); g.globalAlpha = inn ? 1 : s; for (const [c, m] of [['#ffcf55', 1], ['#fff3bf', 0.62]] as const) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, R = i % 2 ? z * 0.42 * m : z * m; g.lineTo(Math.cos(a) * R, Math.sin(a) * R); } g.fill(); } g.restore(); }
       p < 1 ? requestAnimationFrame(f) : done();
     };
     f(); setTimeout(done, ms + 600); // safety net when rAF is throttled
   });
-  await phase(480, true); g.fillStyle = '#eaf1ff'; g.fillRect(0, 0, w, h);
-  try { await swap(); } finally { await wait(60); await phase(520, false); cv.style.display = 'none'; }
+  await phase(620, true);
+  try { await swap(); } finally { await wait(60); await phase(640, false); cv.style.display = 'none'; }
 }
