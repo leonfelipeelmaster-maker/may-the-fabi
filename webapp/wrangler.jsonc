@@ -3,5 +3,7 @@
   "name": "may-the-fabi",
   "compatibility_date": "2026-12-01",
   "build": { "command": "npm ci && npm run build" },
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist" },
+  // Required by `wrangler preview`, which Cloudflare runs for pull requests
+  "previews": {}
 }
