@@ -16,11 +16,11 @@ const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
 interface ActionDef { label: string; icon: string; xp: number; secs: number; mood: Mood; gain: Partial<Record<Stat, number>>; needsGrown?: boolean }
 export const ACTIONS: Record<Action, ActionDef> = {
-  comer: { label: 'Comer', icon: 'cute_bowl', xp: 10, secs: 3, mood: 'comiendo', gain: { hambre: 25, salud: 5 } },
-  jugar: { label: 'Jugar', icon: 'cute_controller_game', xp: 15, secs: 4, mood: 'jugando', gain: { felicidad: 20, energia: -10 }, needsGrown: true },
-  dormir: { label: 'Dormir', icon: 'sleepy_moon', xp: 8, secs: 4, mood: 'dormido', gain: { energia: 30 } },
-  banar: { label: 'Bañar', icon: 'small_bath', xp: 12, secs: 3, mood: 'feliz', gain: { salud: 20, felicidad: 10 } },
-  fuerza: { label: 'Fuerza', icon: 'cute_frog', xp: 20, secs: 3, mood: 'fuerza', gain: { felicidad: 15 }, needsGrown: true },
+  comer: { label: 'Comer', icon: 'cute_bowl', xp: 10, secs: 5, mood: 'comiendo', gain: { hambre: 25, salud: 5 } },
+  jugar: { label: 'Jugar', icon: 'cute_controller_game', xp: 15, secs: 5, mood: 'jugando', gain: { felicidad: 20, energia: -10 }, needsGrown: true },
+  dormir: { label: 'Dormir', icon: 'sleepy_moon', xp: 8, secs: 6, mood: 'dormido', gain: { energia: 30 } },
+  banar: { label: 'Bañar', icon: 'small_bath', xp: 12, secs: 7.3, mood: 'feliz', gain: { salud: 20, felicidad: 10 } },
+  fuerza: { label: 'Fuerza', icon: 'cute_frog', xp: 20, secs: 5.3, mood: 'fuerza', gain: { felicidad: 15 }, needsGrown: true },
 };
 
 /** Same rules as the original Flutter GroguState; time only advances through tick(). */

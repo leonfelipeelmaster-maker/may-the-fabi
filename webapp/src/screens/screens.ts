@@ -3,6 +3,7 @@ import { esCumple, fraseDelDia } from '../core/messages';
 import { ACTIONS, FROG_LEVEL, GIFTS_LEVEL, type Action, type Pet } from '../core/pet';
 import { dayKey, prefs, save, savePrefs } from '../core/save';
 import { backdrop, banner } from '../core/scene';
+import { care, preloadCare } from '../core/care';
 import { giftShow } from '../core/show';
 import { $, buzz, icon, modal, toast } from '../core/ui';
 
@@ -38,32 +39,33 @@ export const daily: Screen = (root, _pet, go) => {
 
 export const home: Screen = (root, pet, go) => {
   audio.play('home');
-  root.innerHTML = `<canvas class="bg"></canvas><main class="home">
+  root.innerHTML = `<canvas class="bg"></canvas><canvas class="bg care"></canvas><main class="home">
     <header><div class="lvl"><b></b><span></span><i><s></s></i></div><button class="round bonus" aria-label="Reclamar bono diario">${icon('gift')}</button><button class="round cfg" aria-label="Ajustes">${icon('gear')}</button></header>
     <section class="scene"><p class="mood" aria-live="polite"></p><button class="pet" aria-label="Acariciar a Grogu"><span class="halo"></span><img alt="Grogu" draggable="false"></button></section>
     <section class="panel"><div class="stats">${STATS.map(([k, l, i]) => `<div class="stat" data-k="${k}">${img(i)}<div><span>${l}</span><i role="meter" aria-label="${l}" aria-valuemin="0" aria-valuemax="100"><s></s></i></div></div>`).join('')}</div>
       <div class="acts">${(Object.keys(ACTIONS) as Action[]).map((a) => `<button data-a="${a}">${img(ACTIONS[a].icon)}<span>${ACTIONS[a].label}</span></button>`).join('')}</div><p class="time">${icon('clock')}<span></span></p>
       <button class="quest"><canvas></canvas><span><b>${prefs.xmas ? 'La estrella de Nochebuena' : 'La estrella perdida'}</b><small>Aventura</small></span></button><button class="btn wide arc">Minijuegos</button></section></main>`;
   const bg = backdrop($(root, '.bg'), innerWidth >= 860 ? 0.68 : 0.36), bn = banner($(root, '.quest canvas')), im = $<HTMLImageElement>(root, '.pet img'); let f = 1, src = '';
-  for (const m of ['feliz', 'comiendo', 'dormido', 'fuerza', 'jugando']) for (const n of [1, 2]) new Image().src = spr(m, n);
+  preloadCare(); const show = care($(root, '.care'), $(root, '.pet'), (a) => ACTIONS[a].secs);
   const face = () => { const s = spr(pet.mood, f); if (s !== src) im.src = src = s; };
   const draw = () => {
     const d = pet.d, cd = Math.ceil(d.left); $(root, '.lvl b').textContent = `Nivel ${d.nivel}`; $(root, '.lvl span').textContent = `${pet.stage} · ${d.xp}/${d.meta} XP`; $(root, '.lvl s').style.width = `${(d.xp / d.meta) * 100}%`;
     for (const [k] of STATS) { const e = $(root, `[data-k=${k}]`), v = Math.round(d[k]); $(e, 's').style.width = v + '%'; $(e, 'i').setAttribute('aria-valuenow', String(v)); e.classList.toggle('low', v < 20); }
-    $(root, '.mood').textContent = pet.spent ? 'Así como Grogu necesita descanso, tú también. Vuelve mañana 💜' : pet.acting ? MOOD[pet.mood] : pet.warning ?? MOOD[pet.mood]; $(root, '.mood').classList.toggle('warn', !pet.spent && !pet.acting && !!pet.warning);
+    $(root, '.mood').textContent = pet.spent ? 'Así como Grogu necesita descanso, tú también. Vuelve mañana 💜' : pet.acting === 'banar' ? '¡Hora del baño!' : pet.acting ? MOOD[pet.mood] : pet.warning ?? MOOD[pet.mood]; $(root, '.mood').classList.toggle('warn', !pet.spent && !pet.acting && !!pet.warning);
     root.querySelectorAll<HTMLButtonElement>('.acts button').forEach((b) => { const a = b.dataset.a as Action, lock = !!ACTIONS[a].needsGrown && !pet.grown; b.disabled = pet.spent || lock || !!pet.acting; b.classList.toggle('on', pet.acting === a); b.classList.toggle('lock', lock); $(b, 'span').textContent = lock ? 'Nivel 11' : ACTIONS[a].label; });
     $(root, '.time span').textContent = pet.spent ? 'Tiempo de cuidado agotado. La aventura sigue abierta' : pet.started ? `Tiempo de hoy: ${Math.floor(cd / 60)}:${String(cd % 60).padStart(2, '0')}` : 'Tienes 10 minutos de cuidado al día';
     const arc = $<HTMLButtonElement>(root, '.arc'); arc.disabled = d.nivel < FROG_LEVEL || pet.spent; arc.textContent = d.nivel < FROG_LEVEL ? 'Minijuegos en nivel 3' : 'Minijuegos'; $(root, '.bonus').hidden = d.claimed; $(root, '.pet').dataset.s = pet.acting ?? ''; $(root, '.pet').style.setProperty('--z', d.nivel <= 10 ? '1' : d.nivel <= 25 ? '1.12' : '1.22'); face();
   };
   const xp = (e: Event) => { const s = document.createElement('div'); s.className = 'xp'; s.textContent = `+${(e as CustomEvent).detail} XP`; $(root, '.scene').append(s); audio.fx('xp'); setTimeout(() => s.remove(), 1500); };
-  const act = (e: Event) => { const a = (e as CustomEvent).detail as Action; void audio.sample(a); buzz(20); const c = { comer: '#ffb38a', jugar: '#ffd35c', dormir: '#b9c6ff', banar: '#c9f0ff', fuerza: '#9df0c0' }[a]; for (let i = 0; i < 14; i++) { const p = document.createElement('i'); p.className = `bit ${a}`; p.style.cssText = `left:${22 + Math.random() * 56}%;--c:${c};--d:${Math.random() * 1.6}s;--x:${(Math.random() - 0.5) * 60}px`; if (a === 'dormir') p.textContent = 'z'; $(root, '.pet').append(p); setTimeout(() => p.remove(), 3400); } };
-  pet.addEventListener('change', draw); pet.addEventListener('acted', draw); pet.addEventListener('act', draw); pet.addEventListener('act', act); pet.addEventListener('xp', xp);
+  const act = (e: Event) => { const a = (e as CustomEvent).detail as Action; void audio.sample(a); buzz(20); show.play(a); };
+  const acted = () => { show.end(); draw(); };
+  pet.addEventListener('change', draw); pet.addEventListener('acted', acted); pet.addEventListener('act', draw); pet.addEventListener('act', act); pet.addEventListener('xp', xp);
   root.querySelectorAll<HTMLButtonElement>('.acts button').forEach((b) => (b.onclick = () => pet.act(b.dataset.a as Action)));
-  $(root, '.pet').onclick = () => { const p = $(root, '.pet'); p.classList.remove('boing'); void p.offsetWidth; p.classList.add('boing'); audio.fx('pop'); };
+  $(root, '.pet').onclick = (e) => { const p = $(root, '.pet'), b = p.getBoundingClientRect(); show.poke(e.clientX || b.left + b.width / 2, e.clientY || b.top + b.height / 2); if (show.on) return; p.classList.remove('boing'); void p.offsetWidth; p.classList.add('boing'); audio.fx('pop'); };
   $(root, '.bonus').onclick = () => { const n = pet.bonus; pet.claim(); void audio.sample('celebrar'); confetti(root); toast(`Bono diario: +${n} XP. Racha de ${pet.d.streak} ${pet.d.streak === 1 ? 'día' : 'días'}`); };
   for (const [s, n] of [['.cfg', 'settings'], ['.quest', 'adventure'], ['.arc', 'arcade']] as const) $(root, s).onclick = () => { audio.fx('tap'); go(n); };
   const id = setInterval(() => { f = 3 - f; face(); }, 800); draw();
-  return () => { bg(); bn(); clearInterval(id); pet.removeEventListener('change', draw); pet.removeEventListener('acted', draw); pet.removeEventListener('act', draw); pet.removeEventListener('act', act); pet.removeEventListener('xp', xp); };
+  return () => { bg(); bn(); clearInterval(id); pet.removeEventListener('change', draw); show.stop(); pet.removeEventListener('acted', acted); pet.removeEventListener('act', draw); pet.removeEventListener('act', act); pet.removeEventListener('xp', xp); };
 };
 
 export const arcade: Screen = (root, pet, go) => {
