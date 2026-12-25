@@ -22,3 +22,7 @@ npm run build    # static site in dist/
 
 Both `wrangler.jsonc` files (repository root and here) build this folder and serve `dist/`.
 Leave the dashboard build command empty and use `npx wrangler deploy` to deploy. The `web/` folder at the root is only the Flutter template and shows a blank page if served directly.
+
+## Minigames
+
+`src/games/`: frogs (level 3), Rompehielos (level 4, `bricks-logic.ts`), Taller de regalos (level 6, `gifts-logic.ts`) and El trineo de Grogu (level 8, `sled-logic.ts`). Rules live in the `*-logic.ts` files without any drawing, and `test/` plays whole games against them. Grogu's needs are paused in every game except frogs, which lasts one minute.
