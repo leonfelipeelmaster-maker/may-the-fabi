@@ -22,7 +22,7 @@ function curls(g: G, list: number[][], sway: number) {
   for (const [x, y, r] of list) line(g, 'rgba(140,116,150,.6)', 0.55, () => g.arc(x + sway * (y > -6 ? 1 : 0.3), y, r * 0.56, 3.5, 5.5));
 }
 /** Fabi: a slim girl with curly black hair and light hazel eyes. */
-export function hero(g: G, x: number, y: number, o: { dx: number; dy: number; walk: number; swing: number; t: number; lit: boolean; hurt?: boolean }) {
+export function hero(g: G, x: number, y: number, o: { dx: number; dy: number; walk: number; swing: number; t: number; lit: boolean; hurt?: boolean; portrait?: boolean }) {
   const side = Math.abs(o.dx) > Math.abs(o.dy) + 0.01, back = !side && o.dy < 0, st = Math.sin(o.walk), bob = Math.abs(st) * 1.5, blink = o.t % 3.4 < 0.12;
   shade(g, x, y + 1, 7);
   g.save(); g.translate(x, y - 11 - bob); if (side && o.dx < 0) g.scale(-1, 1);
@@ -32,7 +32,7 @@ export function hero(g: G, x: number, y: number, o: { dx: number; dy: number; wa
     else { g.translate(side ? 8.6 : 9.6, 0); line(g, '#8a5a3b', 1.7, () => { g.moveTo(0, 10.5); g.lineTo(0, -9); }); ell(g, 0, 1.6, 1.5, 1.5, '#e9b48d'); }
     line(g, '#c98f55', 1.2, () => g.arc(0, -10.5, 3.2, 2.4, 7)); ell(g, 0, -10.8, 5.5, 5.5, 'rgba(255,220,120,.32)'); ell(g, 0, -10.8, 2.3, 2.3, o.lit ? '#fff3bf' : '#ffd98a'); g.restore();
   };
-  if (back) staff();
+  if (back && !o.portrait) staff();
   const sway = Math.sin(o.walk) * 0.7, s1 = side ? st * 3 : 0, l1 = side ? 0 : Math.max(0, st) * 1.7, l2 = side ? 0 : Math.max(0, -st) * 1.7;
   if (!back) curls(g, side ? [[-5.4, -8, 3.4], [-6.4, -4, 3], [-4.4, -2, 2.6]] : [[-6.8, -8, 3.2], [6.8, -8, 3.2], [-7, -4.4, 2.9], [7, -4.4, 2.9], [-5.8, -1.4, 2.3], [5.8, -1.4, 2.3]], sway);
   // long slim legs and snow boots
@@ -57,7 +57,7 @@ export function hero(g: G, x: number, y: number, o: { dx: number; dy: number; wa
   }
   box(g, -3.9, -5.4, 7.8, 2.8, 1.4, '#ffd166'); const fl = Math.sin(o.t * 5 + o.walk) * 1.2;
   poly(g, side ? [-3, -5, -10 - fl, -4 + fl, -9 - fl, -1 + fl, -3, -2.8] : [2, -3.2, 4.8 + fl * 0.5, 2, 1.8 + fl * 0.5, 2.6, 0.4, -3.2], '#f2b83f');
-  if (!back) staff();
+  if (!back && !o.portrait) staff();
   g.restore();
 }
 
