@@ -1,0 +1,7 @@
+{
+  // Same site, for when Cloudflare's root directory is set to webapp
+  "name": "may-the-fabi",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "npm ci && npm run build" },
+  "assets": { "directory": "./dist" }
+}

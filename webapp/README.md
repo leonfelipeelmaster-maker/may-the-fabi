@@ -17,3 +17,8 @@ npm run build    # static site in dist/
 - `src/adventure/game.ts`: hero, enemies, boss, camera, controls
 - `src/core/pet.ts`: pet rules; save codes are compatible with the Flutter app
 - `src/core/audio.ts`: original music and effects, synthesised live
+
+## Cloudflare
+
+Both `wrangler.jsonc` files (repository root and here) build this folder and serve `dist/`.
+Leave the dashboard build command empty and use `npx wrangler deploy` to deploy. The `web/` folder at the root is only the Flutter template and shows a blank page if served directly.
