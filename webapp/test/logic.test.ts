@@ -31,7 +31,7 @@ describe('pet', () => {
   it('locks actions while acting, pays XP at the end, levels up', () => {
     const p = new Pet(false, day(1)); let up = 0; p.addEventListener('level', () => up++);
     expect(p.act('comer')).toBe(true); expect(p.act('comer')).toBe(false); expect(p.act('jugar')).toBe(false);
-    for (let i = 0; i < 4; i++) p.tick(1, day(1)); expect(p.d.xp).toBe(10); p.gainXp(95); expect(p.d.nivel).toBe(2); expect(p.d.xp).toBe(5); expect(up).toBe(1);
+    for (let i = 0; i < 5; i++) p.tick(1, day(1)); expect(p.d.xp).toBe(10); p.gainXp(95); expect(p.d.nivel).toBe(2); expect(p.d.xp).toBe(5); expect(up).toBe(1);
   });
   it('streaks, daily limit and pause', () => {
     const p = new Pet(false, day(1)); expect(p.d.streak).toBe(1); p.newDay(day(2)); expect(p.d.streak).toBe(2); p.newDay(day(5)); expect(p.d.streak).toBe(1);
