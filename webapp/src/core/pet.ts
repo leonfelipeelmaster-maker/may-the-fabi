@@ -4,7 +4,7 @@ export type Mood = 'feliz' | 'cansado' | 'dormido' | 'hambriento' | 'comiendo' |
 export type Action = 'comer' | 'jugar' | 'dormir' | 'banar' | 'fuerza';
 export type Stat = 'hambre' | 'felicidad' | 'energia' | 'salud';
 export const SESSION = 600; // seconds of pet time per day
-export const FROG_LEVEL = 3, GIFTS_LEVEL = 6;
+export const FROG_LEVEL = 3, BRICKS_LEVEL = 4, GIFTS_LEVEL = 6, SLED_LEVEL = 8;
 
 interface Data {
   hambre: number; felicidad: number; energia: number; salud: number;

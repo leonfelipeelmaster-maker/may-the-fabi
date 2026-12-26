@@ -1,13 +1,14 @@
 import { audio } from '../core/audio';
 import { esCumple, fraseDelDia } from '../core/messages';
-import { ACTIONS, FROG_LEVEL, GIFTS_LEVEL, type Action, type Pet } from '../core/pet';
+import { ACTIONS, BRICKS_LEVEL, FROG_LEVEL, GIFTS_LEVEL, SLED_LEVEL, type Action, type Pet } from '../core/pet';
 import { dayKey, prefs, save, savePrefs } from '../core/save';
 import { backdrop, banner } from '../core/scene';
 import { care, preloadCare } from '../core/care';
 import { giftShow } from '../core/show';
+import { cardArt } from '../games/winter';
 import { $, buzz, icon, modal, toast } from '../core/ui';
 
-export type Name = 'intro' | 'daily' | 'home' | 'arcade' | 'settings' | 'gone' | 'adventure' | 'frogs' | 'gifts';
+export type Name = 'intro' | 'daily' | 'home' | 'arcade' | 'settings' | 'gone' | 'adventure' | 'frogs' | 'gifts' | 'bricks' | 'sled';
 export type Go = (n: Name) => void;
 export type Screen = (root: HTMLElement, pet: Pet, go: Go) => () => void;
 const img = (n: string, alt = '') => `<img src="img/${n}.webp" alt="${alt}" draggable="false">`;
@@ -69,8 +70,8 @@ export const home: Screen = (root, pet, go) => {
 };
 
 export const arcade: Screen = (root, pet, go) => {
-  audio.play('home'); const card = (n: string, pic: string, t: string, p: string, lv: number) => `<button class="game" data-g="${n}" ${pet.d.nivel < lv ? 'disabled' : ''}>${img(pic)}<span><b>${t}</b><small>${pet.d.nivel < lv ? `Se abre en nivel ${lv}` : p}</small></span></button>`;
-  root.innerHTML = `<canvas class="bg"></canvas><main class="page"><header><button class="round" aria-label="Volver">${icon('back')}</button><h1>Minijuegos</h1></header>${card('frogs', 'cute_frog', 'Atrapa la rana', 'Tócalas antes de que se escapen.', FROG_LEVEL)}${card('gifts', 'caja_sorpresa', 'Taller de regalos', 'Junta grupos del mismo color y despeja la mesa.', GIFTS_LEVEL)}</main>`;
+  audio.play('home'); const card = (n: string, pic: string, t: string, p: string, lv: number) => `<button class="game" data-g="${n}" ${pet.d.nivel < lv ? 'disabled' : ''}>${pic ? img(pic) : `<canvas data-art="${n}"></canvas>`}<span><b>${t}</b><small>${pet.d.nivel < lv ? `Se abre en nivel ${lv}` : p}</small></span></button>`;
+  root.innerHTML = `<canvas class="bg"></canvas><main class="page"><header><button class="round" aria-label="Volver">${icon('back')}</button><h1>Minijuegos</h1></header>${card('frogs', 'cute_frog', 'Atrapa la rana', 'Tócalas antes de que se escapen.', FROG_LEVEL)}${card('bricks', '', 'Rompehielos', 'Rebota la bola de nieve y libera los regalos.', BRICKS_LEVEL)}${card('gifts', 'caja_sorpresa', 'Taller de regalos', 'Junta grupos del mismo color y despeja la mesa.', GIFTS_LEVEL)}${card('sled', '', 'El trineo de Grogu', 'Acomoda los regalos y llena cada fila.', SLED_LEVEL)}</main>`; root.querySelectorAll<HTMLCanvasElement>('[data-art]').forEach((c) => cardArt(c, c.dataset.art!));
   $(root, '.round').onclick = () => { audio.fx('back'); go('home'); }; root.querySelectorAll<HTMLElement>('.game').forEach((b) => (b.onclick = () => { audio.fx('tap'); go(b.dataset.g as Name); }));
   return backdrop($(root, '.bg'));
 };
@@ -98,7 +99,7 @@ export const gone: Screen = (root, pet, go) => {
 };
 
 export function levelUp(n: number) {
-  void audio.sample('subir'); audio.fx('win'); const extra = n === FROG_LEVEL ? 'Se abrió: Atrapa la rana' : n === GIFTS_LEVEL ? 'Se abrió: Taller de regalos' : n === 11 ? '¡Grogu creció! Ya puede jugar y usar la Fuerza' : '';
+  void audio.sample('subir'); audio.fx('win'); const extra = n === FROG_LEVEL ? 'Se abrió: Atrapa la rana' : n === BRICKS_LEVEL ? 'Se abrió: Rompehielos' : n === GIFTS_LEVEL ? 'Se abrió: Taller de regalos' : n === SLED_LEVEL ? 'Se abrió: El trineo de Grogu' : n === 11 ? '¡Grogu creció! Ya puede jugar y usar la Fuerza' : '';
   const m = modal(`${img('feliz_2')}<h2>¡Nivel ${n}!</h2><p>${LEVEL_NOTE[n] ?? 'Grogu crece gracias a ti.'}</p>${extra ? `<p><b>${extra}</b></p>` : ''}<button class="btn big">¡Qué bien!</button>`, 'up'); confetti(m.el); $(m.el, 'button').onclick = () => { audio.fx('tap'); m.close(); };
 }
 

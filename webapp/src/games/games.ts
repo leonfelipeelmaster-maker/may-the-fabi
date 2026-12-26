@@ -7,8 +7,8 @@ import { ball, box, ell, sparkle, type G } from '../adventure/art';
 import type { Screen } from '../screens/screens';
 import * as K from './gifts-logic';
 
-const frame = (goal: string) => `<canvas class="bg"></canvas><main class="play"><header><button class="round" aria-label="Salir">${icon('back')}</button><div class="score"><b>0</b><small>${goal}</small></div><div class="side"></div></header><canvas class="field" aria-label="Zona de juego"></canvas></main>`;
-function result(title: string, score: number, xp: number, key: string, again: () => void, out: () => void) {
+export const frame = (goal: string) => `<canvas class="bg"></canvas><main class="play"><header><button class="round" aria-label="Salir">${icon('back')}</button><div class="score"><b>0</b><small>${goal}</small></div><div class="side"></div></header><canvas class="field" aria-label="Zona de juego"></canvas></main>`;
+export function result(title: string, score: number, xp: number, key: string, again: () => void, out: () => void) {
   const best = Math.max(score, load(key, 0)), rec = score > load(key, 0); save(key, best);
   const m = modal(`<h2>${title}</h2><p class="big">${score} puntos</p><p>${rec ? '¡Nuevo récord!' : `Tu récord: ${best}`} · +${xp} XP</p><button class="btn big a">Otra vez</button><button class="btn ghost b">Salir</button>`);
   $(m.el, '.a').onclick = () => { audio.fx('tap'); m.close(); again(); }; $(m.el, '.b').onclick = () => { audio.fx('back'); m.close(); out(); };
@@ -39,7 +39,7 @@ export const frogs: Screen = (root, pet, go) => {
 };
 
 const GC = [['#ff98a2', '#d4475f', '#fff0d0'], ['#8fd6b4', '#2f8f78', '#ffe08a'], ['#9fc4ff', '#4d6fd0', '#ffffff'], ['#ffdf8c', '#e39a3a', '#c9506a']];
-function gift(g: G, x: number, y: number, s: number, c: number, t: number, hot: boolean) {
+export function gift(g: G, x: number, y: number, s: number, c: number, t: number, hot: boolean) {
   if (c === 5) { ell(g, x, y, s * 0.6, s * 0.6, 'rgba(255,220,120,.35)'); sparkle(g, x, y, s * 0.52, '#ffc94f', t); sparkle(g, x, y, s * 0.4, '#fff6d6', -t); return; }
   const [a, b, r] = GC[c - 1], k = s * 0.45; if (hot) box(g, x - k - 3, y - k - 3, k * 2 + 6, k * 2 + 6, s * 0.24, '#fff'); box(g, x - k, y - k, k * 2, k * 2, s * 0.2, ball(g, x, y, s * 0.7, a, b)); box(g, x - s * 0.07, y - k, s * 0.14, k * 2, 0, r); box(g, x - k, y - s * 0.07, k * 2, s * 0.14, 0, r); g.fillStyle = r;
   if (c === 1) { for (const m of [-1, 1]) ell(g, x + m * s * 0.13, y - s * 0.1, s * 0.15, s * 0.09, r, m * -0.6); } else if (c === 2) ell(g, x, y, s * 0.15, s * 0.15, r); else if (c === 3) sparkle(g, x, y, s * 0.25, r); else box(g, x - s * 0.13, y - s * 0.13, s * 0.26, s * 0.26, s * 0.05, r);
